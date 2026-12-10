@@ -31,6 +31,28 @@ def test_gemma_response_format_disabled() -> None:
     assert supports_response_format("lm_studio", "llama-3") is True
 
 
+def test_ollama_gemma_vision_requires_a_documented_model_tag() -> None:
+    for model in (
+        "gemma3:4b",
+        "gemma3:12b",
+        "gemma3:27b",
+        "gemma3n:e2b",
+        "gemma3n:e4b",
+        "gemma4:e2b",
+        "gemma4:e4b",
+        "gemma4:12b",
+        "gemma4:26b",
+        "gemma4:31b",
+    ):
+        assert effective_capabilities("ollama", model)["vision"] is True, model
+        assert supports_response_format("ollama", model) is False, model
+
+    assert supports_vision("ollama", "gemma3:270m") is False
+    assert supports_vision("ollama", "gemma3:1b") is False
+    assert supports_vision("ollama", "gemma4:latest") is False
+    assert supports_vision("lm_studio", "gemma4:e2b") is False
+
+
 def test_capability_fallback_default() -> None:
     """Unknown provider should fall back to defaults and explicit values."""
     assert get_capability("unknown", "supports_streaming") is True

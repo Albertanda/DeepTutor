@@ -284,6 +284,21 @@ DEFAULT_CAPABILITIES: dict[str, object] = {
 _VISION_MODELS_BY_BINDING: dict[str, set[str]] = {
     # https://platform.minimax.io/docs/api-reference/text-openai-api
     "minimax": {"minimax-m3", "minimax-m3.1-flash", "minimax-m4"},
+    # https://ollama.com/library/gemma3/tags
+    # https://ollama.com/library/gemma3n/tags
+    # https://ollama.com/library/gemma4/tags
+    "ollama": {
+        "gemma3:4b",
+        "gemma3:12b",
+        "gemma3:27b",
+        "gemma3n:e2b",
+        "gemma3n:e4b",
+        "gemma4:e2b",
+        "gemma4:e4b",
+        "gemma4:12b",
+        "gemma4:26b",
+        "gemma4:31b",
+    },
 }
 
 # Model-specific overrides
