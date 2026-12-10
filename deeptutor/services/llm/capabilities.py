@@ -282,6 +282,21 @@ DEFAULT_CAPABILITIES: dict[str, object] = {
 
 # Exact model IDs with image input on the named binding's API.
 _VISION_MODELS_BY_BINDING: dict[str, set[str]] = {
+    # https://help.aliyun.com/zh/model-studio/vision
+    # https://help.aliyun.com/zh/model-studio/qwen3-8-27b
+    # https://help.aliyun.com/zh/model-studio/qwen4-35b-a3b
+    "dashscope": {
+        "qwen3.5-flash",
+        "qwen3.5-plus",
+        "qwen3.6-flash",
+        "qwen3.6-plus",
+        "qwen3.7-flash",
+        "qwen3.7-plus",
+        "qwen3.8-27b",
+        "qwen3.8-flash",
+        "qwen4-35b-a3b",
+        "qwen4-max",
+    },
     # https://platform.minimax.io/docs/api-reference/text-openai-api
     "minimax": {"minimax-m3", "minimax-m3.1-flash", "minimax-m4"},
 }
@@ -317,8 +332,8 @@ MODEL_OVERRIDES: dict[str, dict[str, object]] = {
     "deepseek/deepseek-flash": {"supports_vision": True},
     "vanchin/deepseek-v4.1-flash": {"supports_vision": True},
     # Qwen text models often share the same provider/gateway as Qwen-VL.
-    # Keep thinking-tag handling broad, but only mark explicit VL/vision model
-    # names as image-capable so RAG image indexing can fail closed.
+    # Keep thinking-tag handling broad and require a specific vision match
+    # so RAG image indexing can fail closed.
     # Qwen3.8-Max is natively multimodal despite not using the historical
     # ``-vl`` suffix. Keep this override narrow so other Qwen text models remain
     # fail-closed.

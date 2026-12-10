@@ -169,14 +169,19 @@ async def test_complete_tolerates_a_caller_supplied_fallback_flag(
 
 
 @pytest.mark.asyncio
-async def test_batcher_drives_the_real_client_end_to_end(tmp_path: Path, monkeypatch) -> None:
+@pytest.mark.parametrize(
+    ("binding", "model"), [("openai", "llama3.2-vision"), ("dashscope", "qwen3.8-flash")]
+)
+async def test_batcher_drives_the_real_client_end_to_end(
+    tmp_path: Path, monkeypatch, binding: str, model: str
+) -> None:
     """Wire the real batcher to the real client: the seam both defects lived on.
 
     The batcher supplies ``allow_image_fallback`` itself and swallows a failure
     into ``[None, None]``, so a client that forwarded the flag twice lost every
     caption in the batch without a visible error.
     """
-    service = _service(tmp_path, [{"id": "m", "model": "llama3.2-vision"}])
+    service = _service(tmp_path, [{"id": "m", "model": model}], binding=binding)
     _patch_catalog(monkeypatch, service)
     config = resolve_image_description_config(SELECTION)
 
@@ -189,6 +194,13 @@ async def test_batcher_drives_the_real_client_end_to_end(tmp_path: Path, monkeyp
         allow_image_fallback: bool | None = None,
         **kwargs: Any,
     ) -> str:
+        assert allow_image_fallback is False
+        image_urls = [
+            part["image_url"]["url"]
+            for part in messages[-1]["content"]
+            if part["type"] == "image_url"
+        ]
+        assert image_urls == [f"data:image/png;base64,{image['base64']}" for image in images]
         return (
             '{"captions": [{"image_id": "IMAGE_0", "caption": "first"},'
             ' {"image_id": "IMAGE_1", "caption": "second"}]}'

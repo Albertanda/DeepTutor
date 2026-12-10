@@ -153,6 +153,28 @@ def test_qwen38_max_enables_vision_without_legacy_vl_suffix() -> None:
     assert supports_vision("dashscope", "qwen3.8-max") is True
 
 
+def test_dashscope_multimodal_qwen_ids_override_the_text_default() -> None:
+    for model in (
+        "qwen3.5-flash",
+        "qwen3.5-plus",
+        "qwen3.6-flash",
+        "qwen3.6-plus",
+        "qwen3.7-flash",
+        "qwen3.7-plus",
+        "qwen3.8-27b",
+        "qwen3.8-flash",
+        "qwen4-35b-a3b",
+        "qwen4-max",
+    ):
+        assert effective_capabilities("dashscope", model)["vision"] is True, model
+        assert has_thinking_tags("dashscope", model) is True, model
+
+    assert supports_vision("dashscope", "qwen3.7-max") is False
+    assert supports_vision("dashscope", "qwen3.8-2.4t-a95b") is False
+    assert supports_vision("dashscope", "qwen3.8-flash-private") is False
+    assert supports_vision("custom", "qwen3.8-flash") is False
+
+
 def test_gemini_models_resource_prefix_is_vision_capable() -> None:
     """Google's model list hands back resource names like ``models/gemini-2.5-flash``.
 
